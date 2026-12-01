@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GARDA TACTICAL - E-Commerce Seragam Satpam & Pembukuan Toko</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        satpam: {
+                            cream: '#e6d5b8',
+                            brown: '#4a3525',
+                            darkbrown: '#2c1e14',
+                            gold: '#eab308',
+                            amber: '#d97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Print Styling for Receipt */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-receipt, #printable-receipt * {
+                visibility: visible;
+            }
+            #printable-receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg border-b-4 border-satpam-gold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchMode('store')">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-satpam-gold to-amber-600 flex items-center justify-center text-navy-950 font-extrabold text-xl shadow-md">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-extrabold text-lg sm:text-xl tracking-wide leading-none text-white">GARDA <span class="text-satpam-gold">TACTICAL</span></h1>
+                            <p class="text-[11px] text-slate-300 tracking-wider uppercase mt-0.5">Perlengkapan Satpam & POS Pembukuan</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Cart Button -->
+                    <button onclick="toggleCart()" id="mobile-cart-btn" class="md:hidden relative p-2.5 bg-navy-800 rounded-lg text-satpam-gold hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-cart-shopping text-lg"></i>
+                        <span id="mobile-cart-badge" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+
+                <!-- Mode Switcher & Actions -->
+                <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-4">
+                    <!-- Mode Toggle Tabs -->
+                    <div class="bg-navy-950 p-1 rounded-xl flex items-center border border-slate-700 w-full md:w-auto">
+                        <button id="btn-mode-store" onclick="switchMode('store')" class="flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-satpam-gold text-navy-950 shadow">
+                            <i class="fa-solid fa-store"></i>
+                            <span>Toko Online</span>
+                        </button>
+                        <button id="btn-mode-admin" onclick="switchMode('admin')" class="flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Admin & Pembukuan</span>
+                        </button>
+                    </div>
+
+                    <!-- Desktop Cart Button -->
+                    <button onclick="toggleCart()" id="desktop-cart-btn" class="hidden md:flex items-center gap-2.5 bg-navy-800 hover:bg-slate-700 border border-slate-700 px-4 py-2.5 rounded-xl transition relative group">
+                        <i class="fa-solid fa-cart-shopping text-satpam-gold group-hover:scale-110 transition-transform"></i>
+                        <span class="text-sm font-medium">Keranjang</span>
+                        <span id="desktop-cart-badge" class="bg-satpam-gold text-navy-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: E-COMMERCE STOREFRONT (PEMBELI)                               -->
+    <!-- ===================================================================== -->
+    <main id="view-store" class="flex-grow">
+        <!-- Hero Banner -->
+        <section class="bg-gradient-to-r from-navy-950 via-navy-900 to-satpam-darkbrown text-white py-8 sm:py-12 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+                    <div class="max-w-2xl text-center lg:text-left">
+                        <span class="inline-block bg-satpam-gold/20 text-satpam-gold border border-satpam-gold/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+                            <i class="fa-solid fa-certificate mr-1"></i> Standar Perpol No. 1 Tahun 2023
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                            Seragam & Perlengkapan <span class="text-satpam-cream">Satpam Profesional</span>
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base mb-5 leading-relaxed">
+                            Penyedia seragam PDH Krem-Cokelat Tua, PDL Taktis, Sepatu PDL/PDH Kulit, Kopel Rim, Tongkat T, hingga atribut lengkap untuk satuan pengamanan perusahaan & instansi.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs text-slate-300">
+                            <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-tags text-satpam-gold"></i> Diskon Grosir 10% (Min. 5 Pcs)</span>
+                            <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-receipt text-satpam-gold"></i> Otomatis Tercatat di Pembukuan</span>
+                        </div>
+                    </div>
+                    <!-- Tactical Quick Stats / Info Card -->
+                    <div class="bg-white/5 backdrop-blur-sm border border-white/10 p-5 rounded-2xl w-full lg:w-80 flex flex-col gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Kualitas Bahan</p>
+                                <p class="font-bold text-sm text-white">American & Japan Drill Original</p>
+                            </div>
+                        </div>
+                        <div class="h-px bg-white/10"></div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-satpam-gold/20 text-satpam-gold flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Pengiriman Cepat</p>
+                                <p class="font-bold text-sm text-white">Siap Kirim Seluruh Indonesia</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Category Filter Bar -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Category Pills -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                    <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-white transition">
+                        Semua Produk
+                    </button>
+                    <button onclick="setCategory('Seragam PDH/PDL')" data-cat="Seragam PDH/PDL" class="cat-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Seragam PDH/PDL
+                    </button>
+                    <button onclick="setCategory('Sepatu')" data-cat="Sepatu" class="cat-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Sepatu
+                    </button>
+                    <button onclick="setCategory('Atribut & Sabuk')" data-cat="Atribut & Sabuk" class="cat-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Atribut & Sabuk
+                    </button>
+                    <button onclick="setCategory('Perlengkapan Taktis')" data-cat="Perlengkapan Taktis" class="cat-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Perlengkapan Taktis
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari baju PDH, sepatu, borgol, rompi..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-satpam-gold focus:border-transparent transition">
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                <!-- Products rendered via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ADMIN & PEMBUKUAN KEUANGAN (AKUNTANSI TERINTEGRASI)           -->
+    <!-- ===================================================================== -->
+    <main id="view-admin" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Admin Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-satpam-amber"></i> Dashboard Pembukuan & Stok Toko
+                </h2>
+                <p class="text-sm text-slate-500">Laporan keuangan real-time yang terhubung otomatis dengan transaksi penjualan toko.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="exportToCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv"></i> Ekspor Buku Kas (CSV)
+                </button>
+                <button onclick="resetDemoData()" class="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-1.5" title="Reset data awal">
+                    <i class="fa-solid fa-rotate-right"></i> Reset Demo
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Financial Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- Pemasukan -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Pemasukan</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                </div>
+                <p id="kpi-income" class="text-xl sm:text-2xl font-extrabold text-slate-800">Rp 0</p>
+                <p class="text-xs text-emerald-600 mt-1 font-medium"><i class="fa-solid fa-circle-check"></i> Penjualan & Kas Masuk</p>
+            </div>
+
+            <!-- Pengeluaran -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-rose-500">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Pengeluaran</span>
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                </div>
+                <p id="kpi-expense" class="text-xl sm:text-2xl font-extrabold text-slate-800">Rp 0</p>
+                <p class="text-xs text-rose-600 mt-1 font-medium"><i class="fa-solid fa-wallet"></i> Kulakan Stok & Operasional</p>
+            </div>
+
+            <!-- Laba Bersih -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-navy-900">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saldo / Laba Bersih</span>
+                    <div class="w-8 h-8 rounded-lg bg-navy-900 text-satpam-gold flex items-center justify-center">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </div>
+                <p id="kpi-profit" class="text-xl sm:text-2xl font-extrabold text-navy-900">Rp 0</p>
+                <p id="kpi-margin" class="text-xs text-slate-500 mt-1 font-medium">Margin keuntungan toko</p>
+            </div>
+
+            <!-- Total Pesanan -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-satpam-gold">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pesanan E-Commerce</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                </div>
+                <p id="kpi-orders" class="text-xl sm:text-2xl font-extrabold text-slate-800">0 Pesanan</p>
+                <p class="text-xs text-amber-600 mt-1 font-medium"><i class="fa-solid fa-boxes-stacked"></i> <span id="kpi-total-stock">0</span> total unit stok</p>
+            </div>
+        </div>
+
+        <!-- Visual Comparison Bar (Pemasukan vs Pengeluaran) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-bold text-slate-700">Rasio Arus Kas (Pemasukan vs Pengeluaran)</h3>
+                <span id="ratio-label" class="text-xs font-semibold text-slate-500">0% Masuk / 0% Keluar</span>
+            </div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
+                <div id="bar-income" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                <div id="bar-expense" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Pemasukan</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Pengeluaran</span>
+            </div>
+        </div>
+
+        <!-- Sub-Navigation inside Admin (Buku Kas vs Manajemen Produk & Stok) -->
+        <div class="flex border-b border-slate-200 mb-6 gap-4">
+            <button id="subtab-ledger" onclick="switchAdminTab('ledger')" class="pb-3 px-2 text-sm font-bold border-b-2 border-navy-900 text-navy-900 flex items-center gap-2">
+                <i class="fa-solid fa-book"></i> Jurnal Buku Kas & Transaksi
+            </button>
+            <button id="subtab-inventory" onclick="switchAdminTab('inventory')" class="pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-shirt"></i> Manajemen Produk & Restock
+            </button>
+        </div>
+
+        <!-- SUB-VIEW A: JURNAL BUKU KAS -->
+        <div id="admin-ledger-view" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Form Catat Transaksi Manual -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                <h3 class="font-bold text-base text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-satpam-amber"></i> Catat Transaksi Manual
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Catat biaya kulakan bahan, gaji penjahit, listrik, atau pemasukan offline.</p>
+                
+                <form id="manual-tx-form" onsubmit="addManualTransaction(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Transaksi</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="txType" value="expense" checked class="peer sr-only">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">
+                                    <i class="fa-solid fa-minus-circle mr-1"></i> Pengeluaran
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="txType" value="income" class="peer sr-only">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
+                                    <i class="fa-solid fa-plus-circle mr-1"></i> Pemasukan
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                        <input type="date" id="tx-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                        <select id="tx-category" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                            <option value="Kulakan & Bahan Baku">Kulakan & Bahan Baku</option>
+                            <option value="Gaji Penjahit & Karyawan">Gaji Penjahit & Karyawan</option>
+                            <option value="Operasional Toko (Listrik/Sewa)">Operasional Toko (Listrik/Sewa)</option>
+                            <option value="Penjualan Offline / Grosir">Penjualan Offline / Grosir</option>
+                            <option value="Modal Tambahan">Modal Tambahan</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Detail</label>
+                        <input type="text" id="tx-desc" required placeholder="Contoh: Beli kain drill krem 2 roll" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                        <input type="number" id="tx-amount" required min="100" placeholder="500000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-save"></i> Simpan ke Buku Kas
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tabel Buku Kas / Jurnal Umum -->
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="font-bold text-base text-navy-900">Riwayat Jurnal Umum</h3>
+                    <!-- Filter Jenis -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setLedgerFilter('all')" id="filter-ledger-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm">Semua</button>
+                        <button onclick="setLedgerFilter('income')" id="filter-ledger-income" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-700">Pemasukan</button>
+                        <button onclick="setLedgerFilter('expense')" id="filter-ledger-expense" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-700">Pengeluaran</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-grow">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-2">Tanggal</th>
+                                <th class="py-3 px-2">Keterangan & Kategori</th>
+                                <th class="py-3 px-2 text-right">Nominal</th>
+                                <th class="py-3 px-2 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUB-VIEW B: MANAJEMEN PRODUK & STOK -->
+        <div id="admin-inventory-view" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Form Tambah Produk Baru -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                <h3 class="font-bold text-base text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-square text-satpam-amber"></i> Tambah Produk Baru
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Produk baru akan langsung tampil di katalog toko pembeli.</p>
+
+                <form id="new-product-form" onsubmit="addNewProduct(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk</label>
+                        <input type="text" id="prod-name" required placeholder="Contoh: Topi Pet Upacara Satpam" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                            <select id="prod-cat" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                                <option value="Seragam PDH/PDL">Seragam PDH/PDL</option>
+                                <option value="Sepatu">Sepatu</option>
+                                <option value="Atribut & Sabuk">Atribut & Sabuk</option>
+                                <option value="Perlengkapan Taktis">Perlengkapan Taktis</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Awal</label>
+                            <input type="number" id="prod-stock" required min="1" value="15" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Jual (Rp)</label>
+                            <input type="number" id="prod-price" required min="1000" placeholder="85000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Modal/Unit</label>
+                            <input type="number" id="prod-cost" required min="500" placeholder="55000" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Ukuran (pisahkan koma)</label>
+                        <input type="text" id="prod-sizes" value="All Size" placeholder="S, M, L, XL atau 40, 41, 42" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Model Ilustrasi Visual Satpam</label>
+                        <select id="prod-svg-type" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                            <option value="pdh-cream">Seragam PDH Krem - Cokelat Tua</option>
+                            <option value="pdl-tactical">Seragam PDL Taktis Cokelat Tua</option>
+                            <option value="boots-pdl">Sepatu PDL Boots Resleting</option>
+                            <option value="shoes-pdh">Sepatu PDH Pantofel Kilap</option>
+                            <option value="kopel-set">Kopel Rim & Set Holster</option>
+                            <option value="atribut-set">Paket Atribut & Gada Pratama</option>
+                            <option value="tonfa-baton">Tongkat T (Baton) Hitam</option>
+                            <option value="handcuffs">Borgol Baja Chrome + Sarung</option>
+                            <option value="cap-satpam">Topi Lapangan / Pet Satpam</option>
+                            <option value="safety-vest">Rompi Jaring Safety Reflektif</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="prod-record-expense" checked class="w-4 h-4 accent-navy-900 rounded">
+                        <label for="prod-record-expense" class="text-xs text-slate-600">Catat otomatis modal stok awal ke Pengeluaran Buku Kas</label>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-satpam-gold hover:bg-amber-500 text-navy-950 font-extrabold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Tambah ke Katalog
+                    </button>
+                </form>
+            </div>
+
+            <!-- Daftar Stok Produk & Restock Cepat -->
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-base text-navy-900 mb-4">Daftar Inventaris & Stok Barang</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-2">Produk</th>
+                                <th class="py-3 px-2">Harga Jual</th>
+                                <th class="py-3 px-2 text-center">Sisa Stok</th>
+                                <th class="py-3 px-2 text-right">Restock Cepat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Inventory rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- CART DRAWER / MODAL                                                   -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="toggleCart()" class="absolute inset-0 bg-navy-950/60 backdrop-blur-xs transition-opacity"></div>
+        
+        <!-- Drawer Panel -->
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <!-- Header -->
+            <div class="p-5 bg-navy-900 text-white flex items-center justify-between border-b-2 border-satpam-gold">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cart-shopping text-satpam-gold text-lg"></i>
+                    <h3 class="font-bold text-lg">Keranjang Belanja</h3>
+                </div>
+                <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-grow overflow-y-auto p-5 space-y-4">
+                <!-- Items injected via JS -->
+            </div>
+
+            <!-- Checkout Form & Summary -->
+            <div id="cart-footer" class="p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+                <!-- Customer Info -->
+                <div class="space-y-2 pb-2 border-b border-slate-200">
+                    <input type="text" id="cust-name" placeholder="Nama Pembeli / Nama Perusahaan (Opsional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="shipping-method" onchange="updateCartSummary()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                            <option value="0">Ambil di Toko (Rp 0)</option>
+                            <option value="15000" selected>Kurir Reguler (Rp 15.000)</option>
+                            <option value="30000">Kargo Instansi (Rp 30.000)</option>
+                        </select>
+                        <select id="payment-method" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-satpam-gold focus:outline-none">
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Tunai (COD/Toko)">Tunai (COD/Toko)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal Produk</span>
+                        <span id="cart-subtotal" class="font-semibold">Rp 0</span>
+                    </div>
+                    <div id="discount-row" class="flex justify-between text-emerald-600 hidden">
+                        <span>Diskon Grosir (10% min. 5 pcs)</span>
+                        <span id="cart-discount" class="font-semibold">- Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Ongkos Kirim</span>
+                        <span id="cart-shipping" class="font-semibold">Rp 15.000</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-navy-900 pt-2 border-t border-slate-200">
+                        <span>Total Bayar</span>
+                        <span id="cart-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <button onclick="processCheckout()" class="w-full py-3 bg-satpam-gold hover:bg-amber-500 text-navy-950 font-extrabold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i> Bayar & Cetak Struk Pesanan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- RECEIPT / INVOICE MODAL                                               -->
+    <!-- ===================================================================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeReceiptModal()" class="absolute inset-0 bg-navy-950/70 backdrop-blur-xs"></div>
+        
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden z-10">
+            <!-- Printable Area -->
+            <div id="printable-receipt" class="p-6 bg-white text-slate-800">
+                <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-navy-900 text-satpam-gold mb-2">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg tracking-wider text-navy-900">GARDA TACTICAL</h3>
+                    <p class="text-xs text-slate-500">Spesialis Seragam & Perlengkapan Satpam</p>
+                    <p class="text-[11px] text-slate-400 mt-1" id="receipt-date">01/12/2026 16:45</p>
+                    <p class="text-xs font-mono font-bold text-slate-700 mt-1" id="receipt-id">#INV-2026001</p>
+                </div>
+
+                <div class="text-xs space-y-1 mb-4 border-b border-slate-200 pb-3">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pelanggan:</span>
+                        <span class="font-bold" id="receipt-customer">Umum</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pembayaran:</span>
+                        <span class="font-semibold" id="receipt-payment">QRIS</span>
+                    </div>
+                </div>
+
+                <div id="receipt-items" class="space-y-2 text-xs border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+                    <!-- Receipt items -->
+                </div>
+
+                <div class="space-y-1 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span id="receipt-subtotal">Rp 0</span>
+                    </div>
+                    <div id="receipt-discount-row" class="flex justify-between text-emerald-600 hidden">
+                        <span>Diskon Grosir</span>
+                        <span id="receipt-discount">- Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Ongkos Kirim</span>
+                        <span id="receipt-shipping">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-extrabold text-navy-900 pt-2 border-t border-slate-200">
+                        <span>TOTAL LUNAS</span>
+                        <span id="receipt-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-3 border-t border-slate-200 text-center">
+                    <span class="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-check-circle"></i> Otomatis Tercatat di Buku Kas Toko
+                    </span>
+                    <p class="text-[11px] text-slate-400 mt-2">Terima kasih telah berbelanja di Garda Tactical!</p>
+                </div>
+            </div>
+
+            <!-- Modal Actions -->
+            <div class="p-4 bg-slate-100 flex gap-2 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak Struk
+                </button>
+                <button onclick="closeReceiptModal()" class="flex-1 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PRODUCT DETAIL & ZOOM PREVIEW MODAL                                   -->
+    <!-- ===================================================================== -->
+    <div id="product-detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeProductDetail()" class="absolute inset-0 bg-navy-950/75 backdrop-blur-xs transition-opacity"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10 flex flex-col md:flex-row">
+            <button onclick="closeProductDetail()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-navy-950/60 hover:bg-navy-900 text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <!-- Large Visual Showcase -->
+            <div id="detail-visual-box" class="w-full md:w-1/2 bg-gradient-to-br from-[#F5EFE6] to-slate-200 p-6 flex flex-col items-center justify-center relative border-b md:border-b-0 md:border-r border-slate-200">
+                <span id="detail-cat-badge" class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-900 text-satpam-gold">
+                    Kategori
+                </span>
+                <div id="detail-svg-container" class="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center drop-shadow-xl">
+                    <!-- Large Detailed SVG injected here -->
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-satpam-amber"></i> Standar Perlengkapan Satpam Indonesia
+                </p>
+            </div>
+
+            <!-- Product Info & Order Form -->
+            <div class="w-full md:w-1/2 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="detail-stock-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Stok Tersedia</span>
+                        <span class="text-[11px] text-slate-400 font-mono" id="detail-sku">#PRD-01</span>
+                    </div>
+                    <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold text-navy-900 leading-snug mb-2">Nama Produk</h3>
+                    <p id="detail-price" class="text-2xl font-extrabold text-satpam-amber mb-3">Rp 0</p>
+                    
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Spesifikasi & Bahan</p>
+                        <p id="detail-desc" class="text-xs text-slate-600 leading-relaxed">Deskripsi lengkap produk.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Ukuran / Varian</label>
+                        <select id="detail-size-select" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-satpam-gold">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-2 border-t border-slate-100">
+                    <button id="detail-add-btn" class="flex-1 py-3 px-4 bg-navy-900 hover:bg-satpam-gold hover:text-navy-950 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restock Modal -->
+    <div id="restock-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeRestockModal()" class="absolute inset-0 bg-navy-950/60 backdrop-blur-xs"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 z-10">
+            <h3 class="font-bold text-base text-navy-900 mb-1">Restock Barang</h3>
+            <p id="restock-prod-name" class="text-xs text-slate-500 mb-4">Nama Produk</p>
+            <input type="hidden" id="restock-prod-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Tambahan Stok (Unit)</label>
+                    <input type="number" id="restock-qty" min="1" value="10" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Total Biaya Kulakan (Rp)</label>
+                    <input type="number" id="restock-cost" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="restock-record-ledger" checked class="w-4 h-4 accent-navy-900">
+                    <label for="restock-record-ledger" class="text-xs text-slate-600">Catat biaya kulakan sebagai Pengeluaran di Buku Kas</label>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="confirmRestock()" class="flex-1 py-2.5 bg-navy-900 text-white text-xs font-bold rounded-xl hover:bg-navy-800">Simpan Stok</button>
+                    <button onclick="closeRestockModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-200">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 text-slate-400 py-6 border-t border-slate-800 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-satpam-gold"></i>
+                <span class="font-bold text-white">GARDA TACTICAL</span> &copy; 2026 - Sistem E-Commerce & Pembukuan Satpam
+            </div>
+            <p>Data tersimpan otomatis di browser Anda (LocalStorage).</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 0. REALISTIC VECTOR ILLUSTRATIONS FOR INDONESIAN SATPAM GEAR ---
+        function getSatpamIllustrationSVG(type, isLarge = false) {
+            const cls = isLarge ? 'w-full h-full' : 'w-36 h-36 sm:w-40 sm:h-40';
+            switch (type) {
+                case 'pdh-cream':
+                    // Seragam PDH Satpam Krem - Cokelat Tua (Perpol No. 1 Tahun 2023)
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="creamGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#F7EFE2"/>
+                                <stop offset="100%" stop-color="#E4D2B5"/>
+                            </linearGradient>
+                            <linearGradient id="brownPants" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#4A3525"/>
+                                <stop offset="100%" stop-color="#362417"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Celana Panjang Cokelat Tua -->
+                        <path d="M76 122 L144 122 L150 205 L122 205 L110 155 L98 205 L70 205 Z" fill="url(#brownPants)" stroke="#26180E" stroke-width="1.5"/>
+                        <line x1="92" y1="128" x2="86" y2="200" stroke="#26180E" stroke-width="1" opacity="0.5"/>
+                        <line x1="128" y1="128" x2="134" y2="200" stroke="#26180E" stroke-width="1" opacity="0.5"/>
+                        <!-- Sabuk Kopel Hitam & Gesper Emas -->
+                        <rect x="75" y="116" width="70" height="8" rx="1.5" fill="#1E293B"/>
+                        <rect x="103" y="115" width="14" height="10" rx="2" fill="#EAB308" stroke="#92400E" stroke-width="1"/>
+                        <!-- Kemeja PDH Krem Lengan Pendek -->
+                        <path d="M68 38 L88 30 L110 38 L132 30 L152 38 L178 68 L160 84 L146 68 L146 117 L74 117 L74 68 L60 84 L42 68 Z" fill="url(#creamGrad)" stroke="#B8A382" stroke-width="1.5"/>
+                        <!-- Kerah Kemeja & Monogram -->
+                        <path d="M88 30 L110 46 L96 54 L82 36 Z" fill="#EFE4D2" stroke="#B8A382" stroke-width="1"/>
+                        <path d="M132 30 L110 46 L124 54 L138 36 Z" fill="#EFE4D2" stroke="#B8A382" stroke-width="1"/>
+                        <circle cx="92" cy="43" r="2" fill="#D97706"/>
+                        <circle cx="128" cy="43" r="2" fill="#D97706"/>
+                        <!-- Lidah Bahu & Pangkat Gada Pratama -->
+                        <path d="M68 38 L86 32 L88 38 L70 44 Z" fill="#3B281C"/>
+                        <path d="M152 38 L134 32 L132 38 L150 44 Z" fill="#3B281C"/>
+                        <path d="M74 37 L77 36 M78 36 L81 35" stroke="#FACC15" stroke-width="1.5"/>
+                        <path d="M146 37 L143 36 M142 36 L139 35" stroke="#FACC15" stroke-width="1.5"/>
+                        <!-- Plaket Kancing Tengah -->
+                        <line x1="110" y1="46" x2="110" y2="116" stroke="#C5B192" stroke-width="1.5"/>
+                        <circle cx="110" cy="58" r="1.5" fill="#786348"/>
+                        <circle cx="110" cy="74" r="1.5" fill="#786348"/>
+                        <circle cx="110" cy="90" r="1.5" fill="#786348"/>
+                        <circle cx="110" cy="106" r="1.5" fill="#786348"/>
+                        <!-- Saku Dada Kiri & Kanan dengan Tutup -->
+                        <rect x="82" y="64" width="20" height="24" rx="2" fill="#EADAC0" stroke="#B8A382" stroke-width="1"/>
+                        <path d="M82 64 L102 64 L102 70 L92 73 L82 70 Z" fill="#DFCBB0" stroke="#B8A382" stroke-width="1"/>
+                        <rect x="118" y="64" width="20" height="24" rx="2" fill="#EADAC0" stroke="#B8A382" stroke-width="1"/>
+                        <path d="M118 64 L138 64 L138 70 L128 73 L118 70 Z" fill="#DFCBB0" stroke="#B8A382" stroke-width="1"/>
+                        <!-- Papan Nama (Kanan Dada) & Pin Gada Pratama (Kiri Dada) -->
+                        <rect x="82" y="57" width="20" height="4.5" rx="1" fill="#1E293B"/>
+                        <line x1="85" y1="59.2" x2="99" y2="59.2" stroke="#FFFFFF" stroke-width="1"/>
+                        <polygon points="128,53 132,57 128,61 124,57" fill="#EAB308" stroke="#92400E" stroke-width="0.8"/>
+                        <!-- Bet Polda & Lokasi di Lengan -->
+                        <path d="M51 64 L59 61 L61 70 L56 74 L51 70 Z" fill="#1E3A8A" stroke="#FACC15" stroke-width="0.8"/>
+                        <path d="M169 64 L161 61 L159 70 L164 74 L169 70 Z" fill="#991B1B" stroke="#FACC15" stroke-width="0.8"/>
+                    </svg>`;
+
+                case 'pdl-tactical':
+                    // Seragam PDL Taktis Cokelat Tua Lengan Panjang + Celana Cargo
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="pdlBrown" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#523A28"/>
+                                <stop offset="100%" stop-color="#332216"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Celana PDL Cargo -->
+                        <path d="M76 118 L144 118 L152 204 L122 204 L110 152 L98 204 L68 204 Z" fill="#3B2719" stroke="#1F130B" stroke-width="1.5"/>
+                        <!-- Saku Cargo Samping -->
+                        <rect x="69" y="148" width="12" height="24" rx="2" fill="#4A3322" stroke="#1F130B" stroke-width="1"/>
+                        <rect x="139" y="148" width="12" height="24" rx="2" fill="#4A3322" stroke="#1F130B" stroke-width="1"/>
+                        <!-- Kemeja PDL Lengan Panjang -->
+                        <path d="M68 35 L88 28 L110 35 L132 28 L152 35 L178 106 L164 112 L146 66 L146 118 L74 118 L74 66 L56 112 L42 106 Z" fill="url(#pdlBrown)" stroke="#24160D" stroke-width="1.5"/>
+                        <!-- Kerah Tegak Taktis -->
+                        <path d="M88 28 L110 42 L96 50 L82 34 Z" fill="#453020" stroke="#24160D" stroke-width="1"/>
+                        <path d="M132 28 L110 42 L124 50 L138 34 Z" fill="#453020" stroke="#24160D" stroke-width="1"/>
+                        <!-- Velcro & Saku Taktis Miring -->
+                        <rect x="81" y="62" width="21" height="24" rx="2" fill="#432E1F" stroke="#24160D" stroke-width="1"/>
+                        <rect x="118" y="62" width="21" height="24" rx="2" fill="#432E1F" stroke="#24160D" stroke-width="1"/>
+                        <!-- Strip Bordir Nama & SATPAM Kuning Emas -->
+                        <rect x="81" y="55" width="21" height="4.5" rx="1" fill="#1E293B"/>
+                        <line x1="84" y1="57.2" x2="99" y2="57.2" stroke="#FACC15" stroke-width="1.2"/>
+                        <rect x="118" y="55" width="21" height="4.5" rx="1" fill="#1E293B"/>
+                        <line x1="121" y1="57.2" x2="136" y2="57.2" stroke="#FACC15" stroke-width="1.2"/>
+                        <!-- Sabuk Kopel Taktis Hitam -->
+                        <rect x="73" y="112" width="74" height="9" rx="1.5" fill="#0F172A"/>
+                        <rect x="102" y="111" width="16" height="11" rx="2" fill="#334155" stroke="#94A3B8" stroke-width="1"/>
+                        <!-- Manset Velcro Pergelangan -->
+                        <rect x="43" y="102" width="14" height="6" transform="rotate(20 43 102)" fill="#24160D"/>
+                        <rect x="163" y="106" width="14" height="6" transform="rotate(-20 163 106)" fill="#24160D"/>
+                    </svg>`;
+
+                case 'boots-pdl':
+                    // Sepatu PDL Taktis Boots Kulit & Kanvas Hitam Resleting Samping
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bootLeather" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="45%" stop-color="#0F172A"/>
+                                <stop offset="100%" stop-color="#020617"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Shadow -->
+                        <ellipse cx="115" cy="188" rx="75" ry="10" fill="#000000" opacity="0.25"/>
+                        <!-- Boot Belakang (Kiri) -->
+                        <path d="M58 45 L96 45 L102 128 L135 145 C142 148 144 162 135 166 L54 166 L54 135 Z" fill="#090D16" stroke="#1E293B" stroke-width="1.5"/>
+                        <!-- Boot Utama (Depan) -->
+                        <path d="M74 52 L116 52 L124 134 L168 152 C178 156 180 172 168 176 L70 176 L70 142 Z" fill="url(#bootLeather)" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Kilau Kulit Ujung Sepatu (Toe Cap) -->
+                        <path d="M135 142 C152 147 170 153 174 165 C162 164 146 158 135 142 Z" fill="#FFFFFF" opacity="0.22"/>
+                        <!-- Sol Karet Bergerigi Tebal (Heavy Duty Outsole) -->
+                        <path d="M68 175 L172 175 L170 185 L158 185 L155 182 L148 185 L138 185 L135 182 L128 185 L105 185 L105 180 L92 180 L92 185 L68 185 Z" fill="#1E293B" stroke="#020617" stroke-width="1.2"/>
+                        <!-- Resleting Samping (Side Zipper) -->
+                        <rect x="84" y="64" width="5" height="96" rx="1" fill="#475569"/>
+                        <line x1="86.5" y1="66" x2="86.5" y2="158" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2,2"/>
+                        <rect x="82" y="72" width="9" height="6" rx="1.5" fill="#EAB308"/>
+                        <!-- Tali Sepatu Taktis (Laces) -->
+                        <path d="M116 68 L126 70 M117 80 L128 82 M118 92 L130 94 M120 104 L132 106 M122 116 L135 118 M124 128 L138 130" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Collar Empuk Atas -->
+                        <rect x="72" y="48" width="46" height="8" rx="3" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+                    </svg>`;
+
+                case 'shoes-pdh':
+                    // Sepatu PDH Pantofel Kilap Hitam
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="glossyBlack" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#475569"/>
+                                <stop offset="40%" stop-color="#0F172A"/>
+                                <stop offset="100%" stop-color="#000000"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="112" cy="176" rx="82" ry="10" fill="#000000" opacity="0.25"/>
+                        <!-- Sepatu Belakang -->
+                        <path d="M42 106 L74 106 L92 126 L152 136 C164 139 166 152 154 155 L40 155 Z" fill="#090D16"/>
+                        <!-- Sepatu Depan Utama -->
+                        <path d="M52 114 L88 114 L112 134 L176 145 C190 148 192 162 178 166 L50 166 Z" fill="url(#glossyBlack)" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Efek Kilap Tanpa Semir (High Gloss Reflection) -->
+                        <path d="M118 138 C142 142 168 147 180 153 C162 153 138 148 118 138 Z" fill="#FFFFFF" opacity="0.35"/>
+                        <path d="M62 124 C76 124 88 130 98 140 C82 138 70 132 62 124 Z" fill="#FFFFFF" opacity="0.2"/>
+                        <!-- Tali Pantofel -->
+                        <line x1="94" y1="120" x2="104" y2="122" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="100" y1="126" x2="110" y2="128" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Sol & Hak Formal -->
+                        <path d="M48 166 L182 166 L180 172 L95 172 L95 169 L78 169 L78 174 L48 174 Z" fill="#1E293B" stroke="#000000" stroke-width="1"/>
+                    </svg>`;
+
+                case 'kopel-set':
+                    // Kopel Rim & Set Sabuk Taktis Satpam Lengkap Holster
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Lingkaran Sabuk Kopel Tebal -->
+                        <ellipse cx="110" cy="96" rx="76" ry="34" fill="none" stroke="#0F172A" stroke-width="18"/>
+                        <ellipse cx="110" cy="96" rx="76" ry="34" fill="none" stroke="#334155" stroke-width="14" stroke-dasharray="6,3"/>
+                        <!-- Kepala Gesper Kuningan Emas Logo Perisai -->
+                        <rect x="92" y="116" width="36" height="24" rx="4" fill="#EAB308" stroke="#92400E" stroke-width="2"/>
+                        <path d="M110 121 L117 124 L115 132 L110 135 L105 132 L103 124 Z" fill="#0F172A"/>
+                        <!-- Sarung Tongkat T (Kiri) -->
+                        <rect x="44" y="106" width="18" height="42" rx="3" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+                        <circle cx="53" cy="148" r="9" fill="none" stroke="#94A3B8" stroke-width="3"/>
+                        <!-- Sarung Borgol (Kanan) -->
+                        <rect x="154" y="104" width="24" height="34" rx="5" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+                        <path d="M154 114 L178 114 L174 124 L158 124 Z" fill="#0F172A" stroke="#64748B" stroke-width="1"/>
+                        <circle cx="166" cy="121" r="2" fill="#EAB308"/>
+                        <!-- Tempat HT / Holster Taktis -->
+                        <rect x="128" y="114" width="20" height="44" rx="3" fill="#0F172A" stroke="#475569" stroke-width="1.5"/>
+                        <line x1="138" y1="100" x2="138" y2="114" stroke="#334155" stroke-width="3"/>
+                        <!-- Keeper Loop Sabuk -->
+                        <rect x="76" y="116" width="8" height="22" rx="1.5" fill="#0F172A" stroke="#64748B" stroke-width="1"/>
+                    </svg>`;
+
+                case 'atribut-set':
+                    // Paket Lengkap Atribut Satpam (Pin Gada Pratama, Peluit & Tali Kur, Bet Polda, Monogram)
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Tali Kur Anyam & Peluit Logam -->
+                        <path d="M46 56 C32 86 38 134 62 146 C76 152 84 134 74 110 C64 86 68 62 56 52 Z" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M46 56 C32 86 38 134 62 146 C76 152 84 134 74 110 C64 86 68 62 56 52 Z" fill="none" stroke="#CBD5E1" stroke-width="8" stroke-dasharray="4,4"/>
+                        <!-- Peluit Chrome -->
+                        <rect x="64" y="148" width="18" height="10" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+                        <circle cx="78" cy="153" r="5" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                        <!-- Pin Logam Gada Pratama Emas (Tengah Atas) -->
+                        <polygon points="122,42 146,66 122,90 98,66" fill="#EAB308" stroke="#92400E" stroke-width="2"/>
+                        <polygon points="122,48 140,66 122,84 104,66" fill="#0F172A"/>
+                        <path d="M122 54 L130 58 L128 70 L122 75 L116 70 L114 58 Z" fill="#FACC15"/>
+                        <!-- Patch Bordir Perisai Satpam / Polda -->
+                        <path d="M154 50 L182 50 L182 78 C182 90 168 98 168 98 C168 98 154 90 154 78 Z" fill="#1E3A8A" stroke="#FACC15" stroke-width="2"/>
+                        <path d="M168 58 L175 62 L173 76 L168 82 L163 76 L161 62 Z" fill="#EAB308"/>
+                        <!-- Sepasang Monogram Kerah Emas -->
+                        <circle cx="112" cy="122" r="13" fill="#0F172A" stroke="#EAB308" stroke-width="2"/>
+                        <path d="M106 124 C106 116 118 116 118 124" fill="none" stroke="#FACC15" stroke-width="2"/>
+                        <circle cx="146" cy="122" r="13" fill="#0F172A" stroke="#EAB308" stroke-width="2"/>
+                        <path d="M140 124 C140 116 152 116 152 124" fill="none" stroke="#FACC15" stroke-width="2"/>
+                        <!-- Papan Nama & Strip Bordir SATPAM -->
+                        <rect x="98" y="150" width="68" height="14" rx="2" fill="#0F172A" stroke="#EAB308" stroke-width="1.5"/>
+                        <text x="132" y="160" text-anchor="middle" fill="#FACC15" font-size="8" font-weight="bold" font-family="sans-serif">SATPAM</text>
+                    </svg>`;
+
+                case 'tonfa-baton':
+                    // Tongkat T (Baton Stick) Polikarbonat Hitam
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="rotate(-38 110 110)">
+                            <!-- Batang Utama Tongkat Polikarbonat -->
+                            <rect x="24" y="102" width="172" height="16" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Kilau Doff -->
+                            <line x1="32" y1="106" x2="188" y2="106" stroke="#64748B" stroke-width="2" opacity="0.5"/>
+                            <!-- Tekstur Grip Ujung -->
+                            <path d="M36 102 L36 118 M42 102 L42 118 M48 102 L48 118 M54 102 L54 118" stroke="#334155" stroke-width="2"/>
+                            <!-- Pegangan Samping (Side Handle T) -->
+                            <rect x="74" y="54" width="15" height="52" rx="5" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Ulir Bergerigi pada Pegangan T -->
+                            <path d="M74 64 L89 64 M74 71 L89 71 M74 78 L89 78 M74 85 L89 85 M74 92 L89 92" stroke="#475569" stroke-width="2"/>
+                            <!-- Pommel Ujung Pegangan -->
+                            <ellipse cx="81.5" cy="54" rx="9" ry="4" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+                        </g>
+                    </svg>`;
+
+                case 'handcuffs':
+                    // Borgol Tangan Baja Chrome + 2 Anak Kunci + Sarung Kulit
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Sarung Kulit Hitam di Belakang -->
+                        <rect x="132" y="46" width="54" height="72" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                        <path d="M132 72 L186 72 L180 92 L138 92 Z" fill="#0F172A" stroke="#475569" stroke-width="1.5"/>
+                        <circle cx="159" cy="85" r="3" fill="#EAB308"/>
+                        <!-- Borgol Baja Chrome (Lingkaran 1) -->
+                        <circle cx="72" cy="112" r="28" fill="none" stroke="#CBD5E1" stroke-width="8"/>
+                        <circle cx="72" cy="112" r="28" fill="none" stroke="#64748B" stroke-width="2"/>
+                        <!-- Mekanisme Kunci Borgol 1 -->
+                        <rect x="60" y="76" width="24" height="16" rx="3" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                        <circle cx="72" cy="84" r="2.5" fill="#0F172A"/>
+                        <!-- Rantai Penghubung Baja -->
+                        <ellipse cx="94" cy="84" rx="7" ry="4" fill="none" stroke="#94A3B8" stroke-width="3"/>
+                        <ellipse cx="106" cy="84" rx="7" ry="4" fill="none" stroke="#CBD5E1" stroke-width="3"/>
+                        <!-- Borgol Baja Chrome (Lingkaran 2) -->
+                        <circle cx="128" cy="126" r="28" fill="none" stroke="#E2E8F0" stroke-width="8"/>
+                        <circle cx="128" cy="126" r="28" fill="none" stroke="#64748B" stroke-width="2"/>
+                        <rect x="116" y="90" width="24" height="16" rx="3" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                        <circle cx="128" cy="98" r="2.5" fill="#0F172A"/>
+                        <!-- 2 Anak Kunci Borgol -->
+                        <g transform="translate(52, 162)">
+                            <circle cx="12" cy="12" r="6" fill="none" stroke="#EAB308" stroke-width="2.5"/>
+                            <line x1="18" y1="12" x2="42" y2="12" stroke="#CBD5E1" stroke-width="3"/>
+                            <path d="M36 12 L36 17 M41 12 L41 17" stroke="#CBD5E1" stroke-width="2"/>
+                        </g>
+                    </svg>`;
+
+                case 'cap-satpam':
+                    // Topi Lapangan / Pet Satpam dengan Bordir Padi Kapas & Emblem
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Mahkota Topi Cokelat Tua -->
+                        <path d="M48 112 C48 64 172 64 172 112 Z" fill="#3B2719" stroke="#1F130B" stroke-width="2"/>
+                        <path d="M84 68 L80 112 M136 68 L140 112" stroke="#24160D" stroke-width="1.5"/>
+                        <!-- Garis Kuning Emas di Mahkota -->
+                        <path d="M48 110 Q110 118 172 110" fill="none" stroke="#EAB308" stroke-width="3"/>
+                        <!-- Pet / Visor Depan Topi -->
+                        <path d="M44 114 Q110 132 176 114 L184 134 Q110 156 36 134 Z" fill="#24160D" stroke="#0F172A" stroke-width="2"/>
+                        <!-- Bordir Padi Kapas Emas di Atas Pet -->
+                        <path d="M62 124 Q85 132 102 129" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="3,2"/>
+                        <path d="M158 124 Q135 132 118 129" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="3,2"/>
+                        <!-- Emblem Perisai Satpam di Depan -->
+                        <path d="M110 78 L122 83 L119 98 L110 104 L101 98 L98 83 Z" fill="#EAB308" stroke="#92400E" stroke-width="1.5"/>
+                        <path d="M110 83 L117 86 L115 95 L110 99 L105 95 L103 86 Z" fill="#0F172A"/>
+                    </svg>`;
+
+                case 'safety-vest':
+                    // Rompi Jaring Safety Hijau Stabilo Reflektif Satpam
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="meshPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+                                <circle cx="3" cy="3" r="1.2" fill="#4D7C0F" opacity="0.45"/>
+                            </pattern>
+                        </defs>
+                        <!-- Badan Rompi Hijau Stabilo (High-Vis Lime) -->
+                        <path d="M68 38 L88 34 L110 62 L132 34 L152 38 L164 84 L156 88 L156 182 L64 182 L64 88 L56 84 Z" fill="#A3E635" stroke="#65A30D" stroke-width="2"/>
+                        <!-- Tekstur Jaring (Mesh) -->
+                        <path d="M68 38 L88 34 L110 62 L132 34 L152 38 L164 84 L156 88 L156 182 L64 182 L64 88 L56 84 Z" fill="url(#meshPattern)"/>
+                        <!-- Resleting Tengah -->
+                        <line x1="110" y1="62" x2="110" y2="182" stroke="#1E293B" stroke-width="3"/>
+                        <!-- Strip Reflektif Silver Menyala (Vertikal Bahu) -->
+                        <rect x="74" y="37" width="12" height="82" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+                        <rect x="134" y="37" width="12" height="82" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+                        <!-- Strip Reflektif Silver Menyala (Horizontal Pinggang) -->
+                        <rect x="64" y="116" width="92" height="13" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+                        <rect x="64" y="148" width="92" height="13" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+                        <!-- Tulisan SATPAM di Dada -->
+                        <rect x="116" y="76" width="32" height="11" rx="2" fill="#0F172A"/>
+                        <text x="132" y="84" text-anchor="middle" fill="#A3E635" font-size="6.5" font-weight="bold" font-family="sans-serif">SATPAM</text>
+                    </svg>`;
+
+                default:
+                    return `
+                    <svg viewBox="0 0 220 220" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M110 34 L164 56 L154 134 L110 182 L66 134 L56 56 Z" fill="#0F172A" stroke="#EAB308" stroke-width="4"/>
+                        <path d="M110 52 L146 68 L138 124 L110 160 L82 124 L74 68 Z" fill="#EAB308"/>
+                    </svg>`;
+            }
+        }
+
+        // --- 1. INITIAL DUMMY DATA (PERLENGKAPAN SATPAM INDONESIA) ---
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'PRD-01',
+                name: 'Seragam PDH Satpam Krem - Cokelat Tua (Perpol No. 1/2023)',
+                category: 'Seragam PDH/PDL',
+                price: 245000,
+                cost: 165000,
+                stock: 25,
+                sizes: ['M', 'L', 'XL', 'XXL'],
+                svgType: 'pdh-cream',
+                visualBg: 'from-[#F5EFE6] via-[#E8DEC8] to-[#D6C5A7]',
+                desc: 'Setelan lengkap kemeja lengan pendek warna krem muda (2 saku dada, lidah bahu, dudukan pangkat & bet) + celana panjang cokelat tua bahan Japan Drill adem dan tidak mudah kusut.'
+            },
+            {
+                id: 'PRD-02',
+                name: 'Seragam PDL Taktis Satpam Cokelat Tua (Ripstop)',
+                category: 'Seragam PDH/PDL',
+                price: 285000,
+                cost: 190000,
+                stock: 18,
+                sizes: ['M', 'L', 'XL', 'XXL'],
+                svgType: 'pdl-tactical',
+                visualBg: 'from-[#E8DEC8] via-[#D5C3A8] to-[#B89F7D]',
+                desc: 'Setelan pakaian dinas lapangan (PDL) lengan panjang warna cokelat tua bahan Ripstop kotak-kotak anti robek, manset velcro, dan celana kargo taktis banyak saku.'
+            },
+            {
+                id: 'PRD-03',
+                name: 'Sepatu PDL Taktis Kulit & Kanvas Hitam (Resleting Samping)',
+                category: 'Sepatu',
+                price: 320000,
+                cost: 215000,
+                stock: 15,
+                sizes: ['40', '41', '42', '43', '44'],
+                svgType: 'boots-pdl',
+                visualBg: 'from-slate-200 via-slate-300 to-slate-400',
+                desc: 'Sepatu boots tinggi hitam mengkilap kombinasi kulit sintetis premium & kanvas cordura, dilengkapi resleting samping YKK untuk pemakaian cepat serta sol karet anti-slip.'
+            },
+            {
+                id: 'PRD-04',
+                name: 'Sepatu PDH Pantofel Kilap Hitam Tanpa Semir',
+                category: 'Sepatu',
+                price: 230000,
+                cost: 150000,
+                stock: 20,
+                sizes: ['39', '40', '41', '42', '43'],
+                svgType: 'shoes-pdh',
+                visualBg: 'from-slate-100 via-slate-200 to-slate-300',
+                desc: 'Sepatu pantofel dinas harian bahan glossy kilap alami (cukup dilap basah), sol ringan dan empuk untuk berdiri lama saat tugas jaga gedung/perkantoran.'
+            },
+            {
+                id: 'PRD-05',
+                name: 'Kopel Rim & Set Sabuk Taktis Satpam (Lengkap Holster)',
+                category: 'Atribut & Sabuk',
+                price: 115000,
+                cost: 68000,
+                stock: 35,
+                sizes: ['All Size (Max 120cm)'],
+                svgType: 'kopel-set',
+                visualBg: 'from-[#F5EFE6] via-amber-100 to-amber-200/70',
+                desc: 'Sabuk kopel nilon tebal dengan gesper kuningan logo Satpam, sudah termasuk sarung borgol, ring gantungan tongkat T, tempat HT, dan keeper loop.'
+            },
+            {
+                id: 'PRD-06',
+                name: 'Paket Lengkap Atribut Satpam (Pin Gada Pratama, Tali Kur, Bet)',
+                category: 'Atribut & Sabuk',
+                price: 85000,
+                cost: 45000,
+                stock: 50,
+                sizes: ['Bordir Standar', 'Bordir Timbul 3D'],
+                svgType: 'atribut-set',
+                visualBg: 'from-amber-50 via-[#F5EFE6] to-amber-100',
+                desc: 'Paket lengkap siap pasang: Pin logam Gada Pratama emas, tali kur putih/hitam + peluit logam nyaring, sepasang monogram kerah, patch bordir Polda/Satpam.'
+            },
+            {
+                id: 'PRD-07',
+                name: 'Topi Pet / Topi Lapangan Satpam (Emblem Pin & Bordir Padi)',
+                category: 'Atribut & Sabuk',
+                price: 65000,
+                cost: 35000,
+                stock: 35,
+                sizes: ['All Size (Rel Belakang)'],
+                svgType: 'cap-satpam',
+                visualBg: 'from-[#F5EFE6] via-stone-200 to-stone-300',
+                desc: 'Topi dinas lapangan warna cokelat tua bahan double mess/drill kokoh dengan bordir padi kapas emas dan pin emblem perisai Satpam di bagian depan.'
+            },
+            {
+                id: 'PRD-08',
+                name: 'Tongkat T (Baton Stick) Polikarbonat Hitam + Sarung Ring',
+                category: 'Perlengkapan Taktis',
+                price: 75000,
+                cost: 40000,
+                stock: 30,
+                sizes: ['60 cm Standar'],
+                svgType: 'tonfa-baton',
+                visualBg: 'from-slate-200 via-slate-300 to-slate-400',
+                desc: 'Tongkat pemukul bentuk T (Tonfa) berbahan fiber polikarbonat padat hitam doff anti patah dengan pegangan bergerigi anti selip.'
+            },
+            {
+                id: 'PRD-09',
+                name: 'Borgol Tangan Baja Chrome Standar Keamanan + Sarung',
+                category: 'Perlengkapan Taktis',
+                price: 110000,
+                cost: 65000,
+                stock: 22,
+                sizes: ['Standar Keamanan'],
+                svgType: 'handcuffs',
+                visualBg: 'from-slate-100 via-slate-200 to-slate-300',
+                desc: 'Borgol rantai baja stainless steel anti karat dengan pengunci ganda (double lock), dilengkapi 2 anak kunci dan sarung kulit hitam untuk kopel.'
+            },
+            {
+                id: 'PRD-10',
+                name: 'Rompi Jaring Safety Hijau Stabilo Reflektif Satpam',
+                category: 'Perlengkapan Taktis',
+                price: 70000,
+                cost: 38000,
+                stock: 28,
+                sizes: ['L', 'XL', 'XXL'],
+                svgType: 'safety-vest',
+                visualBg: 'from-lime-50 via-emerald-50 to-slate-200',
+                desc: 'Rompi jaring pengatur lalu lintas warna hijau stabilo mencolok dengan garis scotchlite reflektif silver menyala saat terkena sorot lampu malam.'
+            }
+        ];
+
+        const DEFAULT_TRANSACTIONS = [
+            {
+                id: 'TRX-1001',
+                date: '2026-11-28',
+                type: 'expense',
+                category: 'Kulakan & Bahan Baku',
+                desc: 'Kulakan 25 stel Seragam PDH Krem-Cokelat & Atribut',
+                amount: 4125000
+            },
+            {
+                id: 'TRX-1002',
+                date: '2026-11-29',
+                type: 'income',
+                category: 'Penjualan E-Commerce',
+                desc: 'Pesanan #INV-2026881 - PT. Perkasa Security (8 Stel PDH + Sepatu)',
+                amount: 2450000
+            },
+            {
+                id: 'TRX-1003',
+                date: '2026-11-30',
+                type: 'expense',
+                category: 'Operasional Toko (Listrik/Sewa)',
+                desc: 'Biaya Listrik, Internet & Packing Kardus Bulan November',
+                amount: 450000
+            },
+            {
+                id: 'TRX-1004',
+                date: '2026-12-01',
+                type: 'income',
+                category: 'Penjualan E-Commerce',
+                desc: 'Pesanan #INV-2026882 - Bpk. Hendra (Sepatu PDL & Kopel Rim)',
+                amount: 430000
+            }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let products = JSON.parse(localStorage.getItem('garda_products_v2')) || DEFAULT_PRODUCTS;
+        let transactions = JSON.parse(localStorage.getItem('garda_transactions')) || DEFAULT_TRANSACTIONS;
+        let cart = JSON.parse(localStorage.getItem('garda_cart')) || [];
+        let orderCount = parseInt(localStorage.getItem('garda_order_count')) || 2;
+        
+        let currentCategory = 'Semua';
+        let ledgerFilter = 'all';
+
+        // --- 3. HELPER FUNCTIONS ---
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        }
+
+        function saveState() {
+            localStorage.setItem('garda_products_v2', JSON.stringify(products));
+            localStorage.setItem('garda_transactions', JSON.stringify(transactions));
+            localStorage.setItem('garda_cart', JSON.stringify(cart));
+            localStorage.setItem('garda_order_count', orderCount.toString());
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-navy-900 border-l-4 border-satpam-gold text-white' : 
+                            type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white';
+            const icon = type === 'success' ? 'fa-circle-check text-satpam-gold' : 'fa-circle-exclamation text-white';
+            
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 4. NAVIGATION & TABS ---
+        function switchMode(mode) {
+            const storeView = document.getElementById('view-store');
+            const adminView = document.getElementById('view-admin');
+            const btnStore = document.getElementById('btn-mode-store');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+
+            if (mode === 'store') {
+                storeView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                
+                btnStore.className = 'flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-satpam-gold text-navy-950 shadow';
+                btnAdmin.className = 'flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+                renderProducts();
+            } else {
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                
+                btnAdmin.className = 'flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-satpam-gold text-navy-950 shadow';
+                btnStore.className = 'flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+                renderAdminDashboard();
+            }
+        }
+
+        function switchAdminTab(tab) {
+            const ledgerView = document.getElementById('admin-ledger-view');
+            const invView = document.getElementById('admin-inventory-view');
+            const btnLedger = document.getElementById('subtab-ledger');
+            const btnInv = document.getElementById('subtab-inventory');
+
+            if (tab === 'ledger') {
+                ledgerView.classList.remove('hidden');
+                invView.classList.add('hidden');
+                btnLedger.className = 'pb-3 px-2 text-sm font-bold border-b-2 border-navy-900 text-navy-900 flex items-center gap-2';
+                btnInv.className = 'pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2';
+            } else {
+                ledgerView.classList.add('hidden');
+                invView.classList.remove('hidden');
+                btnInv.className = 'pb-3 px-2 text-sm font-bold border-b-2 border-navy-900 text-navy-900 flex items-center gap-2';
+                btnLedger.className = 'pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2';
+                renderInventoryTable();
+            }
+        }
+
+        // --- 5. STOREFRONT LOGIC ---
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-white transition';
+                } else {
+                    btn.className = 'cat-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            });
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const query = document.getElementById('search-input').value.toLowerCase();
+            
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === 'Semua' || p.category === currentCategory;
+                const matchQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white rounded-2xl border border-slate-200">
+                        <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-600 font-semibold">Produk tidak ditemukan</p>
+                        <p class="text-xs text-slate-400 mt-1">Coba kata kunci atau kategori lain.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const isOutOfStock = p.stock <= 0;
+                const sizeOptions = p.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+                const svgGraphic = getSatpamIllustrationSVG(p.svgType || 'default', false);
+                
+                return `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-lg transition-all duration-300 group">
+                    <!-- Product Visual Header (Klik untuk Zoom/Detail) -->
+                    <div onclick="openProductDetail('${p.id}')" class="h-48 bg-gradient-to-br ${p.visualBg || 'from-[#F5EFE6] to-slate-200'} relative flex items-center justify-center p-4 cursor-pointer overflow-hidden border-b border-slate-200/80">
+                        <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-navy-900/90 text-satpam-gold shadow-xs z-10">
+                            ${p.category}
+                        </span>
+                        <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full z-10 ${isOutOfStock ? 'bg-rose-600 text-white' : 'bg-white/90 text-navy-900 border border-slate-200 shadow-xs'}">
+                            ${isOutOfStock ? 'Stok Habis' : `Stok: ${p.stock}`}
+                        </span>
+                        
+                        <!-- Realistic Vector Illustration -->
+                        <div class="group-hover:scale-110 transition-transform duration-300 drop-shadow-md flex items-center justify-center">
+                            ${svgGraphic}
+                        </div>
+
+                        <!-- Hover Zoom Hint -->
+                        <span class="absolute bottom-2.5 right-2.5 bg-navy-900/80 text-white text-[10px] font-semibold px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass-plus text-satpam-gold"></i> Detail
+                        </span>
+                    </div>
+
+                    <!-- Product Body -->
+                    <div class="p-4 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h3 onclick="openProductDetail('${p.id}')" class="font-bold text-slate-800 text-sm sm:text-base leading-snug mb-1.5 line-clamp-2 hover:text-satpam-amber cursor-pointer transition">${p.name}</h3>
+                            <p class="text-xs text-slate-500 line-clamp-2 mb-3">${p.desc}</p>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-100">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Harga Satuan</span>
+                                    <span class="text-base sm:text-lg font-extrabold text-navy-900">${formatRupiah(p.price)}</span>
+                                </div>
+                                <div class="w-28">
+                                    <label class="text-[10px] text-slate-400 block mb-0.5">Ukuran / Varian</label>
+                                    <select id="size-${p.id}" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:border-satpam-gold">
+                                        ${sizeOptions}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="addToCart('${p.id}')" ${isOutOfStock ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${isOutOfStock ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-navy-900 hover:bg-satpam-gold hover:text-navy-950 text-white shadow-xs'}">
+                                <i class="fa-solid ${isOutOfStock ? 'fa-ban' : 'fa-cart-plus'}"></i>
+                                <span>${isOutOfStock ? 'Stok Habis' : '+ Keranjang'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // --- PRODUCT DETAIL MODAL FUNCTIONS ---
+        function openProductDetail(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            document.getElementById('detail-cat-badge').textContent = p.category;
+            document.getElementById('detail-sku').textContent = `#${p.id}`;
+            document.getElementById('detail-title').textContent = p.name;
+            document.getElementById('detail-price').textContent = formatRupiah(p.price);
+            document.getElementById('detail-desc').textContent = p.desc;
+
+            const stockBadge = document.getElementById('detail-stock-badge');
+            if (p.stock > 0) {
+                stockBadge.textContent = `Tersedia: ${p.stock} unit`;
+                stockBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            } else {
+                stockBadge.textContent = 'Stok Habis';
+                stockBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            }
+
+            const visualBox = document.getElementById('detail-visual-box');
+            visualBox.className = `w-full md:w-1/2 bg-gradient-to-br ${p.visualBg || 'from-[#F5EFE6] to-slate-200'} p-6 flex flex-col items-center justify-center relative border-b md:border-b-0 md:border-r border-slate-200`;
+            document.getElementById('detail-svg-container').innerHTML = getSatpamIllustrationSVG(p.svgType || 'default', true);
+
+            const sizeSelect = document.getElementById('detail-size-select');
+            sizeSelect.innerHTML = p.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+
+            const addBtn = document.getElementById('detail-add-btn');
+            if (p.stock <= 0) {
+                addBtn.disabled = true;
+                addBtn.className = 'flex-1 py-3 px-4 bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2';
+                addBtn.innerHTML = '<i class="fa-solid fa-ban"></i> Stok Habis';
+            } else {
+                addBtn.disabled = false;
+                addBtn.className = 'flex-1 py-3 px-4 bg-navy-900 hover:bg-satpam-gold hover:text-navy-950 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition flex items-center justify-center gap-2';
+                addBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang';
+                addBtn.onclick = function() {
+                    const cardSizeEl = document.getElementById(`size-${p.id}`);
+                    if (cardSizeEl) cardSizeEl.value = sizeSelect.value;
+                    addToCart(p.id);
+                    closeProductDetail();
+                };
+            }
+
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+        }
+
+        function closeProductDetail() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        }
+
+        // --- 6. CART & CHECKOUT LOGIC ---
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) {
+                renderCart();
+            }
+        }
+
+        function updateCartBadges() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('desktop-cart-badge').textContent = totalItems;
+            document.getElementById('mobile-cart-badge').textContent = totalItems;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock <= 0) return;
+
+            const sizeEl = document.getElementById(`size-${productId}`);
+            const selectedSize = sizeEl ? sizeEl.value : product.sizes[0];
+
+            const existingItem = cart.find(item => item.productId === productId && item.size === selectedSize);
+            const currentQtyInCart = cart.filter(item => item.productId === productId).reduce((s, i) => s + i.qty, 0);
+
+            if (currentQtyInCart + 1 > product.stock) {
+                showToast(`Stok ${product.name} hanya tersisa ${product.stock} unit!`, 'error');
+                return;
+            }
+
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({
+                    productId: product.id,
+                    name: product.name,
+                    price: product.price,
+                    size: selectedSize,
+                    qty: 1,
+                    svgType: product.svgType || 'default'
+                });
+            }
+
+            saveState();
+            updateCartBadges();
+            showToast(`Ditambahkan: ${product.name} (${selectedSize})`);
+        }
+
+        function updateCartQty(index, delta) {
+            const item = cart[index];
+            const product = products.find(p => p.id === item.productId);
+            
+            if (delta > 0) {
+                const totalForProduct = cart.filter(c => c.productId === item.productId).reduce((s, i) => s + i.qty, 0);
+                if (totalForProduct + 1 > product.stock) {
+                    showToast(`Maksimal stok tersedia: ${product.stock}`, 'error');
+                    return;
+                }
+                item.qty += 1;
+            } else {
+                item.qty -= 1;
+                if (item.qty <= 0) {
+                    cart.splice(index, 1);
+                }
+            }
+
+            saveState();
+            updateCartBadges();
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-footer');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
+                            <i class="fa-solid fa-cart-arrow-down"></i>
+                        </div>
+                        <p class="font-bold text-slate-700">Keranjang Masih Kosong</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Silakan pilih seragam PDH/PDL, sepatu, atau perlengkapan satpam di katalog.</p>
+                    </div>
+                `;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-[#F5EFE6] to-slate-200 border border-slate-200 flex items-center justify-center p-1 shrink-0">
+                        ${getSatpamIllustrationSVG(item.svgType || 'default', true)}
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <h4 class="text-xs font-bold text-slate-800 truncate">${item.name}</h4>
+                        <span class="inline-block text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-medium mt-0.5">Ukuran: ${item.size}</span>
+                        <p class="text-xs font-extrabold text-navy-900 mt-1">${formatRupiah(item.price * item.qty)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg p-1">
+                        <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
+                        <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                        <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateCartSummary();
+        }
+
+        function updateCartSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            
+            // Diskon grosir 10% jika beli minimal 5 item
+            const discount = totalQty >= 5 ? Math.round(subtotal * 0.10) : 0;
+            const shipping = parseInt(document.getElementById('shipping-method').value) || 0;
+            const total = subtotal - discount + shipping;
+
+            document.getElementById('cart-subtotal').textContent = formatRupiah(subtotal);
+            
+            const discountRow = document.getElementById('discount-row');
+            if (discount > 0) {
+                discountRow.classList.remove('hidden');
+                document.getElementById('cart-discount').textContent = '- ' + formatRupiah(discount);
+            } else {
+                discountRow.classList.add('hidden');
+            }
+
+            document.getElementById('cart-shipping').textContent = formatRupiah(shipping);
+            document.getElementById('cart-total').textContent = formatRupiah(total);
+
+            return { subtotal, discount, shipping, total, totalQty };
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return;
+
+            const summary = updateCartSummary();
+            const custName = document.getElementById('cust-name').value.trim() || 'Pelanggan Umum';
+            const paymentMethod = document.getElementById('payment-method').value;
+            
+            // Generate Invoice ID & Date
+            orderCount += 1;
+            const invNumber = `INV-2026${String(880 + orderCount).padStart(3, '0')}`;
+            const now = new Date();
+            const isoDate = now.toISOString().split('T')[0];
+            const displayDate = now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+            // 1. Kurangi Stok Produk
+            cart.forEach(cartItem => {
+                const prod = products.find(p => p.id === cartItem.productId);
+                if (prod) {
+                    prod.stock = Math.max(0, prod.stock - cartItem.qty);
+                }
+            });
+
+            // 2. Catat Otomatis ke Pembukuan Keuangan (Pemasukan)
+            const itemSummaryText = cart.map(i => `${i.name} (${i.qty}x)`).join(', ');
+            transactions.unshift({
+                id: 'TRX-' + Date.now().toString().slice(-5),
+                date: isoDate,
+                type: 'income',
+                category: 'Penjualan E-Commerce',
+                desc: `Pesanan #${invNumber} - ${custName} [${itemSummaryText}]`,
+                amount: summary.total
+            });
+
+            // 3. Populate Struk / Invoice Modal
+            document.getElementById('receipt-date').textContent = displayDate;
+            document.getElementById('receipt-id').textContent = `#${invNumber}`;
+            document.getElementById('receipt-customer').textContent = custName;
+            document.getElementById('receipt-payment').textContent = paymentMethod;
+
+            document.getElementById('receipt-items').innerHTML = cart.map(item => `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="font-semibold text-slate-800">${item.name}</p>
+                        <p class="text-[11px] text-slate-500">${item.qty} x ${formatRupiah(item.price)} (${item.size})</p>
+                    </div>
+                    <span class="font-bold text-slate-800">${formatRupiah(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('receipt-subtotal').textContent = formatRupiah(summary.subtotal);
+            if (summary.discount > 0) {
+                document.getElementById('receipt-discount-row').classList.remove('hidden');
+                document.getElementById('receipt-discount').textContent = '- ' + formatRupiah(summary.discount);
+            } else {
+                document.getElementById('receipt-discount-row').classList.add('hidden');
+            }
+            document.getElementById('receipt-shipping').textContent = formatRupiah(summary.shipping);
+            document.getElementById('receipt-total').textContent = formatRupiah(summary.total);
+
+            // 4. Reset Cart & Save State
+            cart = [];
+            document.getElementById('cust-name').value = '';
+            saveState();
+            updateCartBadges();
+            toggleCart();
+            renderProducts();
+
+            // 5. Show Receipt Modal
+            document.getElementById('receipt-modal').classList.remove('hidden');
+            showToast('Pesanan berhasil & otomatis dicatat di Pembukuan!');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+        }
+
+        // --- 7. ADMIN & PEMBUKUAN LOGIC ---
+        function renderAdminDashboard() {
+            // Set default date in form to today
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+
+            // Calculate KPIs
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+            
+            const totalExpense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const netProfit = totalIncome - totalExpense;
+            const totalStock = products.reduce((sum, p) => sum + Number(p.stock), 0);
+            const ecommerceOrders = transactions.filter(t => t.category === 'Penjualan E-Commerce').length;
+
+            document.getElementById('kpi-income').textContent = formatRupiah(totalIncome);
+            document.getElementById('kpi-expense').textContent = formatRupiah(totalExpense);
+            
+            const profitEl = document.getElementById('kpi-profit');
+            profitEl.textContent = formatRupiah(netProfit);
+            profitEl.className = `text-xl sm:text-2xl font-extrabold ${netProfit >= 0 ? 'text-navy-900' : 'text-rose-600'}`;
+
+            document.getElementById('kpi-orders').textContent = `${ecommerceOrders} Pesanan`;
+            document.getElementById('kpi-total-stock').textContent = totalStock;
+
+            // Update Ratio Bar
+            const totalCashflow = totalIncome + totalExpense;
+            const incPct = totalCashflow > 0 ? Math.round((totalIncome / totalCashflow) * 100) : 50;
+            const expPct = totalCashflow > 0 ? 100 - incPct : 50;
+
+            document.getElementById('bar-income').style.width = `${incPct}%`;
+            document.getElementById('bar-expense').style.width = `${expPct}%`;
+            document.getElementById('ratio-label').textContent = `${incPct}% Pemasukan / ${expPct}% Pengeluaran`;
+
+            renderLedgerTable();
+            renderInventoryTable();
+        }
+
+        function setLedgerFilter(filter) {
+            ledgerFilter = filter;
+            ['all', 'income', 'expense'].forEach(f => {
+                const btn = document.getElementById(`filter-ledger-${f}`);
+                if (f === filter) {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900';
+                }
+            });
+            renderLedgerTable();
+        }
+
+        function renderLedgerTable() {
+            const tbody = document.getElementById('ledger-table-body');
+            const filtered = transactions.filter(t => ledgerFilter === 'all' || t.type === ledgerFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">Belum ada catatan transaksi pada filter ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const isInc = t.type === 'income';
+                return `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-2 whitespace-nowrap text-xs font-medium text-slate-500">${t.date}</td>
+                    <td class="py-3 px-2">
+                        <p class="font-semibold text-slate-800 text-xs sm:text-sm">${t.desc}</p>
+                        <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded mt-0.5 ${isInc ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                            ${t.category}
+                        </span>
+                    </td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap font-bold text-xs sm:text-sm ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isInc ? '+' : '-'} ${formatRupiah(t.amount)}
+                    </td>
+                    <td class="py-3 px-2 text-center">
+                        <button onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Transaksi">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function addManualTransaction(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="txType"]:checked').value;
+            const date = document.getElementById('tx-date').value;
+            const category = document.getElementById('tx-category').value;
+            const desc = document.getElementById('tx-desc').value.trim();
+            const amount = parseInt(document.getElementById('tx-amount').value);
+
+            if (!desc || isNaN(amount) || amount <= 0) return;
+
+            transactions.unshift({
+                id: 'TRX-' + Date.now().toString().slice(-5),
+                date,
+                type,
+                category,
+                desc,
+                amount
+            });
+
+            saveState();
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-amount').value = '';
+            renderAdminDashboard();
+            showToast('Transaksi berhasil dicatat ke Buku Kas!');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveState();
+            renderAdminDashboard();
+            showToast('Catatan transaksi dihapus.');
+        }
+
+        // --- 8. INVENTORY & PRODUCT MANAGEMENT ---
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = products.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#F5EFE6] to-slate-200 border border-slate-200 flex items-center justify-center p-1 shrink-0">
+                                ${getSatpamIllustrationSVG(p.svgType || 'default', true)}
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-xs sm:text-sm">${p.name}</p>
+                                <p class="text-[11px] text-slate-400">${p.category}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-2 text-xs font-bold text-slate-700 whitespace-nowrap">${formatRupiah(p.price)}</td>
+                    <td class="py-3 px-2 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock <= 5 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${p.stock} unit
+                        </span>
+                    </td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">
+                        <button onclick="openRestockModal('${p.id}')" class="px-3 py-1.5 bg-navy-900 hover:bg-satpam-gold hover:text-navy-950 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Restock
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addNewProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-cat').value;
+            const stock = parseInt(document.getElementById('prod-stock').value);
+            const price = parseInt(document.getElementById('prod-price').value);
+            const cost = parseInt(document.getElementById('prod-cost').value);
+            const sizesRaw = document.getElementById('prod-sizes').value;
+            const svgType = document.getElementById('prod-svg-type').value;
+            const recordExpense = document.getElementById('prod-record-expense').checked;
+
+            const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const newProd = {
+                id: 'PRD-' + Date.now().toString().slice(-4),
+                name,
+                category,
+                price,
+                cost,
+                stock,
+                sizes: sizes.length ? sizes : ['All Size'],
+                svgType,
+                visualBg: 'from-[#F5EFE6] via-slate-100 to-slate-200',
+                desc: `Perlengkapan ${category} standar keamanan Satpam Indonesia.`
+            };
+
+            products.unshift(newProd);
+
+            if (recordExpense && cost > 0 && stock > 0) {
+                transactions.unshift({
+                    id: 'TRX-' + Date.now().toString().slice(-5),
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'expense',
+                    category: 'Kulakan & Bahan Baku',
+                    desc: `Modal Stok Awal Produk Baru: ${name} (${stock} unit)`,
+                    amount: cost * stock
+                });
+            }
+
+            saveState();
+            e.target.reset();
+            renderAdminDashboard();
+            showToast(`Produk "${name}" ditambahkan ke katalog!`);
+        }
+
+        function openRestockModal(prodId) {
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            document.getElementById('restock-prod-id').value = prod.id;
+            document.getElementById('restock-prod-name').textContent = `${prod.name} (Stok saat ini: ${prod.stock})`;
+            document.getElementById('restock-qty').value = 10;
+            document.getElementById('restock-cost').value = (prod.cost || Math.round(prod.price * 0.65)) * 10;
+            document.getElementById('restock-modal').classList.remove('hidden');
+        }
+
+        function closeRestockModal() {
+            document.getElementById('restock-modal').classList.add('hidden');
+        }
+
+        function confirmRestock() {
+            const id = document.getElementById('restock-prod-id').value;
+            const qty = parseInt(document.getElementById('restock-qty').value);
+            const totalCost = parseInt(document.getElementById('restock-cost').value);
+            const recordLedger = document.getElementById('restock-record-ledger').checked;
+
+            const prod = products.find(p => p.id === id);
+            if (!prod || isNaN(qty) || qty <= 0) return;
+
+            prod.stock += qty;
+
+            if (recordLedger && totalCost > 0) {
+                transactions.unshift({
+                    id: 'TRX-' + Date.now().toString().slice(-5),
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'expense',
+                    category: 'Kulakan & Bahan Baku',
+                    desc: `Restock Barang: ${prod.name} (+${qty} unit)`,
+                    amount: totalCost
+                });
+            }
+
+            saveState();
+            closeRestockModal();
+            renderAdminDashboard();
+            showToast(`Berhasil menambah ${qty} stok ${prod.name}`);
+        }
+
+        // --- 9. EXPORT CSV & RESET DEMO ---
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID Transaksi,Tanggal,Jenis,Kategori,Keterangan,Nominal (Rp)\n";
+
+            transactions.forEach(t => {
+                const jenis = t.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+                const cleanDesc = `"${t.desc.replace(/"/g, '""')}"`;
+                csvContent += `${t.id},${t.date},${jenis},"${t.category}",${cleanDesc},${t.amount}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Buku_Kas_Garda_Tactical_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV Buku Kas berhasil diunduh!');
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem('garda_products_v2');
+            localStorage.removeItem('garda_transactions');
+            localStorage.removeItem('garda_cart');
+            localStorage.removeItem('garda_order_count');
+            
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+            cart = [];
+            orderCount = 2;
+            
+            saveState();
+            updateCartBadges();
+            renderAdminDashboard();
+            renderProducts();
+            showToast('Data demo berhasil dikembalikan ke awal.');
+        }
+
+        // --- INITIALIZE APP ---
+        window.onload = function() {
+            renderProducts();
+            updateCartBadges();
+        };
+    </script>
+</body>
+</html>
